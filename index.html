@@ -12,11 +12,11 @@
       content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file:; img-src 'self' file: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <title>Rowan Carpenter · IT support portfolio</title>
-    <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="style.css?v=1ce01374" />
-    <script src="deskcheck/deskcheck.js" defer></script>
-    <script src="eventline/eventline.js" defer></script>
-    <script src="lab.js?v=be2903c8" defer></script>
+    <link rel="icon" href="workstation.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css?v=017920b15" />
+    <script src="deskcheck/deskcheck.js?v=a6d29f280" defer></script>
+    <script src="eventline/eventline.js?v=358bcbf0b" defer></script>
+    <script src="lab.js?v=b9859cf01" defer></script>
   </head>
   <body>
     <header>
@@ -54,14 +54,17 @@
           <div class="introCopy">
             <div class="eyebrow">IT support portfolio · Devon, UK</div>
             <h1 id="portfolioName">Rowan Carpenter</h1>
-            <p>I’m looking for my first IT support apprenticeship. I enjoy troubleshooting Windows PCs and explaining what to try next. I’d like to help NHS staff get back to patient care quickly.</p>
-            <a class="onePage" href="docs/Rowan-Carpenter-Portfolio.pdf"><span data-icon="note"></span>One-page portfolio (PDF)</a>
+            <p>I’m looking for my first IT support apprenticeship in Devon. I built these two demos to practise working out what’s gone wrong and explaining what I’d do next to someone on the phone.</p>
+            <div class="introLinks">
+              <a class="onePage" href="docs/Rowan-Carpenter-Portfolio.pdf"><span data-icon="note"></span>One-page portfolio (PDF)</a>
+              <a class="onePage" href="#handover-example">Read my sample ticket<span data-icon="external"></span></a>
+            </div>
           </div>
           <img src="workstation.svg" width="396" height="216" alt="" />
         </div>
         <div class="projectTitle">
           <h2>Service desk projects</h2>
-          <p>These exercises use fictional records. No patient data is included.</p>
+          <p>Both demos use made-up cases. No patient information is included.</p>
         </div>
         <div class="projects">
           <article class="project" aria-labelledby="deskProject">
@@ -69,7 +72,7 @@
               <span class="projectIcon" data-icon="screen"></span>
               <div><h3 id="deskProject">Deskcheck</h3><p>Windows troubleshooting</p></div>
             </div>
-            <p>A new starter can’t open email or the intranet. Everyone else is online. Which check would you start with?</p>
+            <p>A new starter can’t get into their email or the intranet. Three checks flag a problem. I’d start with the connection.</p>
             <div class="previewData" id="deskPreview" role="group" aria-label="Sample checks passed"></div>
             <div class="projectLinks">
               <a class="launch" href="#deskcheck" id="openDesk">Open Deskcheck</a>
@@ -77,8 +80,8 @@
             </div>
             <details>
               <summary>How I’d handle the call</summary>
-              <p>I’d ask what the caller needs to do and whether anything is delaying patient care. The PC shows no network connection, which could also explain the two missing network settings. I’d check the cable or Wi-Fi first.</p>
-              <p>Even if all six checks pass, I’d stay on the line and ask, “Can you open the intranet and send a test email now?” If either still fails, I’d record the error, the time and what we tried for the next technician.</p>
+              <p>I’d start with “What are you trying to do, and is anyone else having the same problem?” If patient care could be delayed, I’d flag that straight away. A loose cable or a Wi-Fi problem could explain all three warnings.</p>
+              <p>Once the connection was back, I’d stay on the line and ask them to open the intranet and send a test email. If either still failed, I’d write down the exact error, the time and what we’d already tried.</p>
             </details>
           </article>
           <article class="project eventProject" aria-labelledby="eventProject">
@@ -86,7 +89,7 @@
               <span class="projectIcon" data-icon="chart"></span>
               <div><h3 id="eventProject">Eventline</h3><p>Account access and sign-ins</p></div>
             </div>
-            <p>Five attempts to sign in fail. The next one works on the same device. What would you check before drawing a conclusion?</p>
+            <p>Someone gets in on their sixth attempt. I’d check the times and the device before asking if they recognise the sign-in.</p>
             <div class="previewData" id="eventPreview" role="group" aria-label="Sample sign-in sequence"></div>
             <div class="projectLinks">
               <a class="launch" href="#eventline" id="openEvent">Open Eventline</a>
@@ -94,19 +97,22 @@
             </div>
             <details>
               <summary>How I’d check the sign-in</summary>
-              <p>Someone might have remembered their password after a few tries. The log shows when the sign-in happened, but it can’t tell me who was at the keyboard.</p>
-              <p>I’d follow the service desk’s identity checks, then ask if the person recognises the activity. I’d never ask for a password. If the sign-in was unfamiliar, I’d escalate it with the relevant times and event IDs.</p>
+              <p>There’s a successful sign-in from a phone in the middle of the failed attempts. It’s the same account, but I’d keep it separate from what happened on the PC.</p>
+              <p>I’d follow the team’s identity checks and ask, “Were you trying to sign in on that computer just after nine?” If they said no, I’d pass the times and event IDs to the right team. I’d never ask for their password.</p>
             </details>
           </article>
         </div>
-        <article class="handoff" aria-labelledby="caseTitle">
+        <article class="handoff" id="handover-example" aria-labelledby="caseTitle">
           <div class="caseStory">
             <div class="eyebrow">Sample handover &nbsp; / &nbsp; IT-1046 &nbsp; / &nbsp; Open</div>
-            <h2 id="caseTitle">The laptop is back online. Why keep the ticket open?</h2>
-            <p>One caller still can’t open the intranet. Colleagues can. I’d check whether this is delaying patient care and record the impact before passing the ticket on.</p>
-            <p>The connection and default route have recovered. DNS settings are still missing. I’d ask the network team to check the approved settings and arrange a retest with the caller.</p>
-            <blockquote>“Your laptop is connected again. I’ll ask the network team to check one more setting and let you know when we can try the intranet again.”</blockquote>
-            <a href="https://github.com/rowancarpenter10-code/it-support-lab/blob/main/docs/handover.md">Read the Excel and Word exercise</a>
+            <h2 id="caseTitle">Five checks pass. The intranet still won’t open.</h2>
+            <p>If I filter this ticket by what changed, the one check that still needs attention disappears. Try switching from <strong>Changed readings</strong> to <strong>Needs investigation</strong>.</p>
+            <p>Only one laptop is affected. The connection is back, but the DNS settings are still missing. I’d check what work is being held up, ask the network team to look at those settings and agree a time to call back.</p>
+            <blockquote>“Your laptop’s connected again, but I know you still can’t open the site. I’ll ask the network team to check a setting. When would be a good time to call you back?”</blockquote>
+            <div class="caseLinks">
+              <a href="#deskcheck/IT-1046">Try this ticket in Deskcheck</a>
+              <a href="https://github.com/rowancarpenter10-code/it-support-lab/blob/main/docs/handover.md">Excel and Word exercise</a>
+            </div>
           </div>
           <div class="caseData">
             <div class="caseTools">
@@ -128,30 +134,32 @@
         <section class="experience" aria-labelledby="experienceTitle">
           <h2 id="experienceTitle">Community experience</h2>
           <div>
-            <p>As an administrator and co-owner of a Discord community with an estimated 10,000–20,000 members, I helped run the server day to day. I recruited new members, which brought more people to the server and helped us attract new clients.</p>
-            <p>In a separate Discord demo, I can show a ticketing prototype and explain when I’d bring in a moderator. For example, if someone reports a problem with their account, I’d move the conversation out of the public channel and keep personal details out of the chat.</p>
+            <p>I’ve helped run several Discord communities. I was an admin and co-owner on one with roughly 10,000 to 20,000 members. I looked after the server day to day and recruited new members, which helped us bring in new customers.</p>
+            <p>I also built a separate demo server and an AI-assisted ticketing prototype. I’d be happy for a bot to point someone to the rules. If someone wanted to report another member, I’d want them to be able to speak to a moderator in private.</p>
           </div>
         </section>
         <section class="experience" aria-labelledby="officeTitle">
           <h2 id="officeTitle">Microsoft 365 practice</h2>
           <div>
-            <p><strong>Excel.</strong> I practised counting orders by region with COUNTIF, adding their values with SUMIF and matching an order number to a name with VLOOKUP. In the sample ticket above, counting passes is only part of the job. Filtering for changed readings hides the outstanding DNS issue.</p>
-            <p><strong>Outlook, Teams and PowerPoint.</strong> My practice covered finding a meeting time, sharing files with selected colleagues, and making slides easier to follow with unique titles and clear contrast.</p>
+            <p>In Excel I’ve used COUNTIF to count orders by region, SUMIF to total sales and VLOOKUP to find an order. In the ticket above, I can use COUNTIF to check how many tests passed, then filter the results to see what’s left to do.</p>
+            <p>I’ve practised setting up meetings and inbox rules in Outlook, sharing files with specific people in Teams and making slides easier to read in PowerPoint.</p>
             <details>
-              <summary>Practice results and providers</summary>
+              <summary>My practice and assessment results</summary>
+              <p>On 23 December 2026 I scored 100% with Distinction in five <a href="https://scienceofapps.com/u/rowan-carpenter-2/" target="_blank" rel="noopener noreferrer">Science of Apps assessments</a>.</p>
               <ul>
-                <li>PractiseSkills · Excel Formulas Skills Test · 90/100</li>
-                <li>Spreadsheet.sh · Excel practice test · 10 exercises completed</li>
-                <li>Science of Apps · Microsoft Outlook Skills · 10/10</li>
-                <li>Science of Apps · Microsoft PowerPoint Skills · 15/15</li>
+                <li>Microsoft Excel Fundamentals</li>
+                <li>Microsoft Outlook Skills</li>
+                <li>Microsoft Teams Collaboration Skills</li>
+                <li>Microsoft PowerPoint Skills</li>
+                <li>Microsoft 365 Productivity Skills</li>
               </ul>
-              <p>These are third-party practice activities. The results are from 23 December 2026.</p>
+              <p>I also scored 90/100 on the PractiseSkills Excel Formulas Skills Test and completed the ten exercises in the Spreadsheet.sh Excel practice test.</p>
             </details>
           </div>
         </section>
         <section class="experience" aria-labelledby="learningTitle">
           <h2 id="learningTitle">What I’m learning</h2>
-          <p>I use Windows and practise Linux commands, coding and beginner cybersecurity labs on TryHackMe. I’d like to learn how to manage staff accounts safely in Active Directory under supervision.</p>
+          <p>I use Windows and I’m learning Linux commands and working through beginner coding and cybersecurity exercises on TryHackMe. I’d like to work on an NHS service desk and learn how to set up accounts in Active Directory with an experienced technician. I’m especially interested in how the team checks which systems a new starter needs.</p>
         </section>
       </section>
       <section id="desk" hidden>
@@ -186,6 +194,7 @@
               <h2>Diagnostic results</h2>
               <span id="pass" class="muted"></span>
             </div>
+            <p id="retestNote" class="changeNote" hidden></p>
             <div id="checks"></div>
           </article>
           <div class="side">
@@ -221,7 +230,7 @@
         <div class="heading">
           <div>
             <h1>Sign-in review</h1>
-            <p>Find repeated failures and check what happened next.</p>
+            <p>Compare attempts on one account and device, then check what happened next.</p>
           </div>
           <div class="actions">
             <button id="resetLog">Reset demo</button
@@ -269,14 +278,14 @@
                   </select></label
                 >
               </div>
+              <p id="caseCountNote" class="ruleNote" role="status"></p>
               <div id="findings"></div>
             </article>
             <details>
               <summary id="dataSummary"></summary>
               <p id="quality"></p>
               <p>
-                Each case groups one account and source. A success within the window after the last
-                failure raises the priority. A success also starts a fresh count.
+                Each case groups one account and source. A success soon after several failures is worth checking with the user. It also starts a fresh count.
               </p>
               <button id="sampleLog">Download sample log</button>
             </details>

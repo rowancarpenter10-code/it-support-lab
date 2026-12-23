@@ -9,7 +9,9 @@ const { sample } = require('../eventline/eventline');
 async function run() {
   const browser = await chromium.launch({
     headless: true,
-    channel: process.env.LAB_BROWSER || 'msedge',
+    ...(process.env.LAB_EXECUTABLE
+      ? { executablePath: process.env.LAB_EXECUTABLE }
+      : { channel: process.env.LAB_BROWSER || 'msedge' }),
   });
   try {
     const page = await browser.newPage({ viewport: { width: 1340, height: 960 } });
@@ -65,6 +67,18 @@ async function run() {
     const caseText = await readFile(await (await caseExport).path(), 'utf8');
     assert.equal(caseText.trim().split('\n').length, 7);
     await byId('viewChecks').selectOption('all');
+    await page.locator('a[href="#handover-example"]').click();
+    await page.waitForFunction(() => document.activeElement.id === 'caseTitle');
+    await page.locator('a[href="#deskcheck/IT-1046"]').click();
+    await byId('desk').waitFor();
+    assert.match(await value('ticketId'), /IT-1046/);
+    await click('retest');
+    assert.match(await value('retestNote'), /Watch to Investigate/);
+    assert.match(await value('checks'), /Was Watch/);
+    await click('handover');
+    assert.match(await value('content'), /IT-1046[\s\S]*network team/);
+    await click('close');
+    await click('portfolioTab');
     await click('openEvent');
     await byId('events').waitFor();
     assert.equal(await value('count'), '2');
@@ -125,6 +139,14 @@ async function run() {
     await byId('events').waitFor();
     assert.equal(await value('count'), '2');
     await layouts('eventline');
+    assert.match(await value('caseCountNote'), /2 cases/);
+    await page.locator('.reason summary').click();
+    assert.match(await value('caseBody'), /E104[\s\S]*2 min 30 s[\s\S]*E124/);
+    assert.equal(await page.locator('.triggered').count(), 1);
+    assert.equal(
+      await page.locator('.triggered td:nth-child(2)').textContent(),
+      'E104Threshold met',
+    );
     await page.locator('.case').nth(1).click();
     await click('report');
     assert.match(await value('content'), /mia.demo/);
@@ -133,6 +155,8 @@ async function run() {
     assert.equal(await value('count'), '1');
     await byId('threshold').selectOption('6');
     assert.equal(await value('count'), '0');
+    assert.match(await value('caseCountNote'), /0 cases/);
+    assert.equal(await page.locator('.triggered').count(), 0);
     assert.equal(await byId('report').isDisabled(), true);
     await click('resetLog');
     await load('importLog', 'test.jsonl', sample().split('\n').slice(0, 6).join('\n'));
@@ -147,8 +171,15 @@ async function run() {
     await byId('portfolioName').waitFor();
     assert.equal(await byId('portfolioTab').getAttribute('aria-current'), 'page');
     assert.match(await value('deskPreview'), /3 of 6 passed/);
+    await page.goto(page.url().split('#')[0] + '#deskcheck/IT-1046');
+    await byId('desk').waitFor();
+    assert.match(await value('ticketId'), /IT-1046/);
+    await click('deskTab');
+    await byId('ticketId').filter({ hasText: 'IT-1042' }).waitFor();
     assert.deepEqual(errors, []);
-    console.log('The portfolio and both projects passed the offline browser checks at five widths.');
+    console.log(
+      'The portfolio and both projects passed the offline browser checks at five widths.',
+    );
   } finally {
     await browser.close();
   }

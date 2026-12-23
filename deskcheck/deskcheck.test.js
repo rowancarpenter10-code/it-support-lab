@@ -98,3 +98,29 @@ test('unavailable measurements remain unknown in CSV', () => {
   const csv = comparisonCsv({ ...first, memoryFreePct: null }, { ...second, memoryFreePct: 0 });
   assert.match(csv, /"Physical memory","Unavailable","0% free","Unknown","Investigate","Yes"/);
 });
+
+test('a change in priority is visible even when the DNS reading stays the same', () => {
+  const { summary } = require('./deskcheck');
+  const rows = compare(first, { ...second, hasDns: false });
+  assert.equal(rows[0].previousState, 'Watch');
+  assert.equal(rows[0].stateChanged, true);
+  assert.equal(rows[0].changed, false);
+  assert.match(
+    summary(rows),
+    /2 readings changed.*DNS settings stayed at Missing.*Watch to Investigate/,
+  );
+  assert.equal(summary(compare(second, second)), '0 readings changed.');
+  assert.equal(summary(compare({ ...second, hasRoute: false }, second)), '1 reading changed.');
+});
+
+test('a sample handover preserves the fault, the retest and the update to the caller', () => {
+  const context = {
+    detail: 'One user affected.',
+    follow: 'Intranet still down.',
+    update: 'I’ll call you back.',
+  };
+  const text = handover('IT-1046', first, { ...second, hasDns: false }, context);
+  assert.match(text, /One user affected\.[\s\S]*Intranet still down\.[\s\S]*Watch to Investigate/);
+  assert.match(text, /I’ll call you back\.$/);
+  assert.doesNotMatch(handover('Local file', second), /Intranet still down|IT-1046/);
+});

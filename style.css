@@ -971,3 +971,44 @@ section h1[tabindex="-1"]:focus { outline: none; }
   .caseData td:nth-child(2) { max-width: none; }
   .caseData td:last-child { white-space: nowrap; }
 }
+
+/* Links to the worked example and comparison evidence */
+.introLinks, .caseLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin-top: 18px;
+}
+.introLinks .onePage { margin: 0; font-size: .95rem; }
+.caseLinks { font-size: .93rem; }
+#handover-example { scroll-margin-top: 20px; }
+#caseTitle:focus { outline: none; }
+.experience details a, .reason summary { color: var(--teal); }
+.changeNote, .ruleNote {
+  color: #264b58;
+  background: #f1f8f8;
+  font-size: .875rem;
+  padding: 12px 22px;
+  line-height: 1.5;
+}
+.ruleNote { padding-block: 10px; }
+.reason { margin-top: 12px; }
+.reason summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.reason p { margin-top: 8px; overflow-wrap: anywhere; }
+.triggered { background: #eff8f7; }
+.triggered small {
+  color: #006056;
+  margin-left: 8px;
+  display: inline-block;
+  font: 600 .76rem/1.4 'Segoe UI', Arial, sans-serif;
+}
+@media (max-width: 700px) {
+  .triggered small { display: block; margin-left: 0; }
+  .introLinks { flex-direction: column; align-items: flex-start; }
+  .changeNote, .ruleNote { padding: 12px 15px; }
+}

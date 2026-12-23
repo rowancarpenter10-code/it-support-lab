@@ -97,16 +97,42 @@ const Deskcheck = (() => {
     const previous = new Map(inspect(before).map((row) => [row.key, row]));
     return inspect(after).map((row) => {
       const old = previous.get(row.key);
-      return { ...row, previous: old.value, changed: old.value !== row.value };
+      return {
+        ...row,
+        previous: old.value,
+        previousState: old.state,
+        changed: old.value !== row.value,
+        stateChanged: old.state !== row.state,
+      };
     });
   }
 
-  function handover(label, before, after) {
+  function summary(rows) {
+    const count = rows.filter((r) => r.changed).length;
+    const changes = rows.filter((r) => r.stateChanged && !r.changed);
+    const detail = changes.map(
+      (r) =>
+        r.name +
+        ' stayed at ' +
+        r.value +
+        ', but the status moved from ' +
+        r.previousState +
+        ' to ' +
+        r.state +
+        '.',
+    );
+    return [count === 1 ? '1 reading changed.' : count + ' readings changed.', ...detail].join(' ');
+  }
+
+  function handover(label, before, after, context = {}) {
     const rows = after ? compare(before, after) : inspect(before);
     const open = rows.filter((row) => row.state !== 'Pass');
     return [
       'Deskcheck | ' + label,
       after ? 'Follow-up inspection' : 'Initial inspection',
+      ...(context.detail ? ['', 'Reported issue', context.detail] : []),
+      ...(after && context.follow ? ['', 'Follow-up', context.follow] : []),
+      ...(after ? [summary(rows)] : []),
       '',
       ...rows.map((r) =>
         [r.state, r.name, r.changed ? r.previous + ' -> ' + r.value : r.value].join(' | '),
@@ -117,22 +143,34 @@ const Deskcheck = (() => {
       'Ask the user to repeat the original task and record the outcome before closing.',
       '',
       'User update',
-      open.length
-        ? 'I found some checks that need a closer look. I will follow up after checking the affected task with you.'
-        : 'The checks look clear. Could you try the original task again and tell me what happens?',
+      context.update ||
+        (open.length
+          ? 'I need to check a few things. Could you talk me through what happens when you try again?'
+          : 'The checks look clear. Could you try the original task again and tell me what happens?'),
     ].join('\n');
   }
   // Only export the six validated readings and fixed labels. No device or ticket identifiers.
   function comparisonCsv(before, after) {
-    const original = new Map(inspect(before).map((row) => [row.key, row.state]));
     const rows = compare(before, after).map((row) => [
-      row.name, row.previous, row.value, original.get(row.key), row.state, row.changed ? 'Yes' : 'No',
+      row.name,
+      row.previous,
+      row.value,
+      row.previousState,
+      row.state,
+      row.changed ? 'Yes' : 'No',
     ]);
-    const heading = ['Check', 'Before', 'Retest', 'Initial status', 'Retest status', 'Reading changed'];
+    const heading = [
+      'Check',
+      'Before',
+      'Retest',
+      'Initial status',
+      'Retest status',
+      'Reading changed',
+    ];
     const quote = (value) => '"' + String(value).replaceAll('"', '""') + '"';
     return [heading, ...rows].map((row) => row.map(quote).join(',')).join('\r\n') + '\r\n';
   }
 
-  return { validate, inspect, compare, handover, comparisonCsv };
+  return { validate, inspect, compare, summary, handover, comparisonCsv };
 })();
 if (typeof module !== 'undefined') module.exports = Deskcheck;

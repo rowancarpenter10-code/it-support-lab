@@ -11,36 +11,45 @@ const Eventline = (() => {
       rejected = [],
       duplicates = [],
       ids = new Map();
-    text.split(/\r?\n/).forEach((line, index) => {
-      if (!line.trim()) return;
-      const number = index + 1;
-      let data;
-      try {
-        data = JSON.parse(line);
-      } catch {
-        rejected.push({ number, reason: 'Invalid JSON' });
-        return;
-      }
-      const { id, time, user, source, result } = data || {};
-      if (![id, user, source].every(validToken) || !['success', 'failure'].includes(result)) {
-        rejected.push({ number, reason: 'Invalid identifier or result' });
-        return;
-      }
-      // Require UTC and round-trip the date to reject impossible dates such as 31 April.
-      const ms = typeof time === 'string' ? Date.parse(time) : NaN;
-      if (!Number.isFinite(ms) || new Date(ms).toISOString().replace('.000Z', 'Z') !== time) {
-        rejected.push({ number, reason: 'Invalid UTC timestamp' });
-        return;
-      }
-      const event = { id, time, user, source, result, ms };
-      if (ids.has(id)) {
-        if (ids.get(id) === JSON.stringify(event)) duplicates.push(number);
-        else rejected.push({ number, reason: 'Conflicting event ID' });
-        return;
-      }
-      ids.set(id, JSON.stringify(event));
-      events.push(event);
-    });
+    text
+      .replace(/^\uFEFF/, '')
+      .split(/\r?\n/)
+      .forEach((line, index) => {
+        if (!line.trim()) return;
+        const number = index + 1;
+        let data;
+        try {
+          data = JSON.parse(line);
+        } catch {
+          rejected.push({ number, reason: 'Invalid JSON' });
+          return;
+        }
+        const { id, time, user, source, result } = data || {};
+        if (![id, user, source].every(validToken) || !['success', 'failure'].includes(result)) {
+          rejected.push({ number, reason: 'Invalid identifier or result' });
+          return;
+        }
+        // Require UTC and round-trip the date to reject impossible dates such as 31 April.
+        const ms = typeof time === 'string' ? Date.parse(time) : NaN;
+        if (
+          !Number.isFinite(ms) ||
+          !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(time) ||
+          new Date(ms).toISOString() !== time.replace(/(T\d{2}:\d{2}:\d{2})Z$/, '$1.000Z')
+        ) {
+          rejected.push({ number, reason: 'Invalid UTC timestamp' });
+          return;
+        }
+        const event = { id, time, user, source, result, ms };
+        // UTC seconds and the same instant written with .000Z represent one event.
+        const fingerprint = JSON.stringify([ms, user, source, result]);
+        if (ids.has(id)) {
+          if (ids.get(id) === fingerprint) duplicates.push(number);
+          else rejected.push({ number, reason: 'Conflicting event ID' });
+          return;
+        }
+        ids.set(id, fingerprint);
+        events.push(event);
+      });
     // Stable sort retains input order when two timestamps match.
     events.sort((a, b) => a.ms - b.ms);
     return { events, rejected, duplicates };
@@ -97,9 +106,31 @@ const Eventline = (() => {
     return { ...parsed, findings, threshold, minutes };
   }
 
+  function explain(item, report) {
+    const span = item.triggered.ms - item.failures[0].ms;
+    const seconds = (span % 60000) / 1000;
+    const elapsed = (span >= 60000 ? Math.floor(span / 60000) + ' min ' : '') + seconds + ' s';
+    const start = item.failures[0].ms;
+    const end = (item.success || item.failures.at(-1)).ms;
+    const other = report.events.filter(
+      (e) => e.user === item.user && e.source !== item.source && e.ms >= start && e.ms <= end,
+    );
+    const trigger =
+      item.triggered.id +
+      ' met the threshold of ' +
+      report.threshold +
+      ' failures in ' +
+      report.minutes +
+      ' min. Time from the first failure to the trigger: ' +
+      elapsed +
+      '.';
+    return { trigger, other };
+  }
+
   function brief(item, report) {
     const evidence = [...item.failures];
     if (item.success) evidence.push(item.success);
+    const { trigger, other } = explain(item, report);
     return [
       'Sign-in review | ' + item.user + ' / ' + item.source,
       'Rule: ' +
@@ -108,6 +139,16 @@ const Eventline = (() => {
         report.minutes +
         ' min on the same account and source.',
       'Triggered: ' + item.triggered.time,
+      trigger,
+      ...(other.length
+        ? [
+            'Excluded from this sequence: ' +
+              other.length +
+              ' event' +
+              (other.length === 1 ? '' : 's') +
+              ' on other sources for this account.',
+          ]
+        : []),
       ...evidence.map((e) => [e.time, e.id, e.result].join(' | ')),
       '',
       item.success
@@ -150,7 +191,7 @@ const Eventline = (() => {
     add('sam.demo', 'mobile-12', '', '04:11 08:42 14:37 25:00');
     return [...rows, rows[0], '{"id":"E999","result":"unknown"}'].join('\n');
   }
-  return { analyse, sample, brief };
+  return { analyse, sample, brief, explain };
 })();
 
 if (typeof module !== 'undefined') {

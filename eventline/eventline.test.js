@@ -17,7 +17,10 @@ function run(...rows) {
 test('the downloadable file reproduces the demo at different thresholds', () => {
   const log = require('node:fs').readFileSync(require.resolve('./sample.jsonl'), 'utf8');
   assert.deepEqual(analyse(log), analyse(sample()));
-  assert.deepEqual([4, 5, 6].map((n) => analyse(log, n).findings.length), [2, 1, 0]);
+  assert.deepEqual(
+    [4, 5, 6].map((n) => analyse(log, n).findings.length),
+    [2, 1, 0],
+  );
 });
 
 test('the sample prioritises the followed-by-success case and reports ingestion gaps', () => {
@@ -87,4 +90,27 @@ test('invalid parameters and oversized inputs fail explicitly', () => {
   assert.throws(() => analyse('', 4, 0));
   assert.throws(() => analyse('x'.repeat(1000001)));
   assert.deepEqual(analyse('').findings, []);
+});
+
+test('the trigger and the other device are explained without mixing the evidence', () => {
+  const { explain } = require('./eventline');
+  const r = analyse(sample());
+  const { trigger, other } = explain(r.findings[0], r);
+  assert.match(trigger, /E104.*4 failures.*2 min 30 s/);
+  assert.deepEqual(
+    other.map((e) => e.id),
+    ['E124'],
+  );
+  assert.ok(r.findings[0].failures.every((e) => e.source === 'desk-07'));
+  assert.match(brief(r.findings[0], r), /Excluded from this sequence: 1 event /);
+  assert.equal(explain(r.findings[1], r).other.length, 0);
+});
+
+test('a UTF-8 BOM and equivalent UTC timestamps do not lose or double-count events', () => {
+  const firstLine = entry('a', 0);
+  const r = run('\uFEFF' + firstLine, firstLine.replace('Z', '.000Z'), entry('b', 1));
+  assert.deepEqual(r.duplicates, [2]);
+  assert.deepEqual(r.rejected, []);
+  assert.equal(r.findings[0].failures.length, 2);
+  assert.equal(r.findings[0].triggered.id, 'b');
 });

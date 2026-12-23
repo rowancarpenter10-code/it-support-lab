@@ -84,6 +84,8 @@ const baseline = {
 const scenarios = {
   network: {
     id: 'IT-1042',
+    update:
+      'Your connection is back. Could you open the intranet and send a test email while I’m on the phone?',
     title: 'No network connection',
     detail:
       'A new starter can’t open email or the intranet. Other people in the office are online.',
@@ -94,14 +96,20 @@ const scenarios = {
   },
   dns: {
     id: 'IT-1046',
+    update:
+      'Your laptop’s connected again, but I know you still can’t open the site. I’ll ask the network team to check a setting. When would be a good time to call you back?',
     title: 'The intranet still won’t open',
-    detail: 'A laptop has lost its connection. The caller needs the intranet and other staff can still reach it.',
+    detail:
+      'A laptop has lost its connection. The caller needs the intranet and other staff can still reach it.',
     before: { linkUp: false, hasRoute: false, hasDns: false },
     after: { hasDns: false },
-    follow: 'The connection and route are back. DNS settings are still missing. The caller still cannot open the intranet.',
+    follow:
+      'The connection and route are back. DNS settings are still missing. The caller still cannot open the intranet.',
   },
   storage: {
     id: 'IT-1043',
+    update:
+      'There’s more space on the drive now. Can we try sharing your screen again so I can check how much memory the laptop is using?',
     title: 'Laptop slows down during calls',
     detail:
       'A laptop stalls when the user shares their screen. The same meeting runs normally on a second device.',
@@ -112,6 +120,8 @@ const scenarios = {
   },
   print: {
     id: 'IT-1044',
+    update:
+      'The print service is running again. Can we check that a test page comes out on the right printer?',
     title: 'Documents stuck in the queue',
     detail: 'A shared printer works for other users. On one PC, documents stay in the queue.',
     before: { spoolerRunning: false },
@@ -121,6 +131,8 @@ const scenarios = {
   },
   unknown: {
     id: 'IT-1045',
+    update:
+      'The laptop is running low on memory. Could you show me what you had open when it last froze?',
     title: 'An incomplete remote check',
     detail:
       'A customer reports intermittent freezes. The first inspection returned only some of the readings.',
@@ -166,6 +178,8 @@ function drawDesk() {
   put('ticketTitle', active.title);
   put('ticketBody', after && !local ? active.follow : active.detail);
   put('pass', passes + ' of ' + rows.length + ' passed');
+  $('retestNote').hidden = !after;
+  put('retestNote', after ? Deskcheck.summary(rows) : '');
   // Only validated numbers, built-in statuses and static text enter this markup.
   $('checks').innerHTML = rows
     .map(
@@ -176,7 +190,11 @@ function drawDesk() {
         r.name +
         '</span><span class="reading">' +
         r.value +
-        (r.changed ? '<small>Was ' + r.previous + '</small>' : '') +
+        (r.changed
+          ? '<small>Was ' + r.previous + '</small>'
+          : r.stateChanged
+            ? '<small>Was ' + r.previousState + '</small>'
+            : '') +
         '</span><span class="tag ' +
         r.state +
         '">' +
@@ -241,12 +259,27 @@ $('importDesk').onclick = () =>
 $('handover').onclick = () =>
   showDialog(
     'Ticket handover',
-    Deskcheck.handover(active.id + ' / ' + active.title, before, after),
+    Deskcheck.handover(
+      active.id + ' / ' + active.title,
+      before,
+      after,
+      active === scenarios.file
+        ? {}
+        : {
+            detail: active.detail,
+            follow: active.follow,
+            update: after ? active.update : undefined,
+          },
+    ),
     'deskcheck.local.txt',
   );
 $('downloadComparison').onclick = () => {
   if (!after || active === scenarios.file) return;
-  download(active.id + '-comparison.csv', Deskcheck.comparisonCsv(before, after), 'text/csv;charset=utf-8');
+  download(
+    active.id + '-comparison.csv',
+    Deskcheck.comparisonCsv(before, after),
+    'text/csv;charset=utf-8',
+  );
 };
 $('downloadDesk').onclick = () =>
   download('sample.json', JSON.stringify({ ...baseline, ...scenarios.network.before }, null, 2));
@@ -263,8 +296,22 @@ function loadLog(text, demo) {
   report = result;
   selected = page = 0;
   put('logLabel', demo ? 'Sample activity  /  UTC' : 'Local activity  /  UTC');
-  put('total', report.events.length + (report.events.length === 1 ? ' sign-in event' : ' sign-in events'));
+  put(
+    'total',
+    report.events.length + (report.events.length === 1 ? ' sign-in event' : ' sign-in events'),
+  );
   put('count', report.findings.length);
+  const total = report.findings.length;
+  put(
+    'caseCountNote',
+    total +
+      (total === 1 ? ' case meets ' : ' cases meet ') +
+      'the rule of ' +
+      report.threshold +
+      ' failures in ' +
+      report.minutes +
+      ' min.',
+  );
   put(
     'dataSummary',
     'Data quality · ' +
@@ -410,11 +457,42 @@ function drawEvidence(number) {
   body.querySelector('p').textContent = item.success
     ? 'A sign-in succeeded after repeated failures. Confirm the activity with the user and review MFA records before drawing conclusions.'
     : 'No matching success followed within the window. Check for stale saved details or a recent password change.';
+  const { trigger, other } = Eventline.explain(item, report);
+  const explanation = document.createElement('details');
+  explanation.className = 'reason';
+  const label = document.createElement('summary');
+  label.textContent = 'Why this case was flagged';
+  const note = document.createElement('p');
+  note.textContent = trigger;
+  explanation.append(label, note);
+  if (other.length) {
+    const excluded = document.createElement('p');
+    const example = other[0];
+    excluded.textContent =
+      example.id +
+      ' at ' +
+      example.time.slice(11, -1) +
+      ' UTC belongs to the same account on ' +
+      example.source +
+      '. It stays separate because the source is different.';
+    explanation.append(excluded);
+  }
+  body.querySelector('.insight').append(explanation);
   const sameDate = rows[0].time.slice(0, 10) === rows.at(-1).time.slice(0, 10);
+  const caption = body.querySelector('table').createCaption();
+  caption.textContent = 'Sign-in evidence for ' + item.user + ' on ' + item.source;
+  caption.className = 'sr';
   for (const event of rows.slice(number * pageSize, (number + 1) * pageSize)) {
     const tr = body.querySelector('tbody').insertRow();
     tr.insertCell().textContent = event.time.slice(sameDate ? 11 : 0, -1).replace('T', ' ');
-    tr.insertCell().textContent = event.id;
+    const identifier = tr.insertCell();
+    identifier.textContent = event.id;
+    if (event === item.triggered) {
+      tr.className = 'triggered';
+      const marker = document.createElement('small');
+      marker.textContent = 'Threshold met';
+      identifier.append(marker);
+    }
     tr.insertCell().innerHTML =
       event.result === 'failure'
         ? '<span class="tag Investigate">Failure</span>'
@@ -440,14 +518,25 @@ $('report').onclick = () =>
 // Portfolio previews use the built-in samples exclusively, even after a local import.
 function drawPortfolio() {
   const network = scenarios.network;
-  for (const [label, snapshot] of [['Initial', network.before], ['Retest', network.after]]) {
+  for (const [label, snapshot] of [
+    ['Initial', network.before],
+    ['Retest', network.after],
+  ]) {
     const rows = Deskcheck.inspect({ ...baseline, ...snapshot });
     const passed = rows.filter((row) => row.state === 'Pass').length;
     const line = document.createElement('div');
     line.className = 'passLine';
-    const pieces = rows.map((_, i) => i < passed ? '<i class="ok"></i>' : '<i></i>').join('');
-    line.innerHTML = '<span>' + label + '</span><div aria-hidden="true">' + pieces +
-      '</div><b>' + passed + ' of ' + rows.length + ' passed</b>';
+    const pieces = rows.map((_, i) => (i < passed ? '<i class="ok"></i>' : '<i></i>')).join('');
+    line.innerHTML =
+      '<span>' +
+      label +
+      '</span><div aria-hidden="true">' +
+      pieces +
+      '</div><b>' +
+      passed +
+      ' of ' +
+      rows.length +
+      ' passed</b>';
     $('deskPreview').append(line);
   }
   const first = Eventline.analyse(Eventline.sample()).findings[0];
@@ -459,7 +548,8 @@ function drawPortfolio() {
     const success = event.result === 'success';
     marker.className = success ? 'succeeded' : 'failed';
     const time = event.time.slice(11, 19);
-    marker.innerHTML = '<i aria-hidden="true">' + (success ? '✓' : '×') + '</i><span>' + time + '</span>';
+    marker.innerHTML =
+      '<i aria-hidden="true">' + (success ? '✓' : '×') + '</i><span>' + time + '</span>';
     marker.setAttribute('role', 'img');
     marker.setAttribute('aria-label', time + ' UTC, ' + event.result);
     plot.append(marker);
@@ -467,7 +557,11 @@ function drawPortfolio() {
   $('eventPreview').append(plot);
   const caption = document.createElement('div');
   caption.className = 'sequenceCaption';
-  caption.textContent = first.failures.length + ' failures' + (first.success ? ' then a success' : '') + ' on one device';
+  caption.textContent =
+    first.failures.length +
+    ' failures' +
+    (first.success ? ' then a success' : '') +
+    ' on one device';
   $('eventPreview').append(caption);
 }
 
@@ -484,7 +578,8 @@ function setupHandover() {
   };
   const notes = {
     all: 'Five of six checks pass. Try “Changed readings” to see which checks recovered.',
-    changed: 'Only two readings changed. This view hides the missing DNS settings. Choose “Needs investigation” to see why the ticket stays open.',
+    changed:
+      'Only two readings changed. This view hides the missing DNS settings. Choose “Needs investigation” to see why the ticket stays open.',
     open: 'The DNS reading stayed at Missing, but its status went from Watch to Investigate when the connection returned.',
   };
   function update() {
@@ -499,8 +594,12 @@ function setupHandover() {
     put('caseNote', notes[view]);
   }
   $('viewChecks').onchange = update;
-  $('caseCsv').onclick = () => download(sample.id + '-comparison.csv',
-    Deskcheck.comparisonCsv(first, last), 'text/csv;charset=utf-8');
+  $('caseCsv').onclick = () =>
+    download(
+      sample.id + '-comparison.csv',
+      Deskcheck.comparisonCsv(first, last),
+      'text/csv;charset=utf-8',
+    );
   update();
 }
 
@@ -511,7 +610,16 @@ const pages = {
 };
 function navigate(event) {
   const hash = location.hash.slice(1);
-  const key = Object.hasOwn(pages, hash) ? hash : 'portfolio';
+  const handoff = hash === 'handover-example';
+  const example = hash === 'deskcheck/IT-1046';
+  const key = example ? 'deskcheck' : Object.hasOwn(pages, hash) ? hash : 'portfolio';
+  if (example) setScenario('dns');
+  else if (
+    key === 'deskcheck' &&
+    (active === scenarios.dns || event?.oldURL?.endsWith('#deskcheck/IT-1046'))
+  ) {
+    setScenario('network');
+  }
   for (const [name, [section]] of Object.entries(pages)) {
     $(section).hidden = key !== name;
     const link = document.querySelector('nav a[href="#' + name + '"]');
@@ -519,14 +627,21 @@ function navigate(event) {
     else link.removeAttribute('aria-current');
   }
   document.title = pages[key][1];
-  const target = $(pages[key][0]).querySelector('h1');
+  const target = handoff ? $('caseTitle') : $(pages[key][0]).querySelector('h1');
   if (event) {
     target.tabIndex = -1;
     target.focus({ preventScroll: true });
   }
-  put('status', key === 'eventline' ? $('total').textContent :
-    key === 'deskcheck' ? $('ticketTitle').textContent + '. ' + $('pass').textContent : '');
-  window.scrollTo(0, 0);
+  put(
+    'status',
+    key === 'eventline'
+      ? $('total').textContent
+      : key === 'deskcheck'
+        ? $('ticketTitle').textContent + '. ' + $('pass').textContent
+        : '',
+  );
+  if (handoff) $('handover-example').scrollIntoView();
+  else window.scrollTo(0, 0);
 }
 setScenario('network');
 loadLog(Eventline.sample(), true);

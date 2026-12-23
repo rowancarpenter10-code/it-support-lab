@@ -2,6 +2,8 @@
 
 [Open the demo](https://rowancarpenter10-code.github.io/it-support-lab/#deskcheck) · [Collector](Get-Deskcheck.ps1) · [Decision rules](deskcheck.js) · [Tests](deskcheck.test.js)
 
+I built Deskcheck to practise deciding what to check first when several things look wrong on a Windows PC. It compares two snapshots and turns the results into a note I can pass to the next person.
+
 ## Ticket IT-1042
 
 **Impact** — A new starter cannot open email or the intranet. Nearby colleagues can work. Start by checking what is different at this workstation.
@@ -22,11 +24,13 @@
 
 > One workstation affected. The first inspection showed no active adapter. The route and DNS configuration returned with the link. No evidence yet that either application works. If the user still cannot connect, record the exact error, time, affected applications and whether the issue follows the user to another device.
 
-The follow-up is a separate simulated snapshot. It establishes that readings changed. It cannot identify what restored the connection.
+I used two fictional snapshots. They show that the connection came back, but I can’t tell from the readings alone what fixed it.
 
 ## Ticket IT-1046
 
-In **DNS still missing**, the initial readings match IT-1042. The follow-up now shows a connection and a default route, while the DNS settings are still missing. Five of six checks pass. The caller still cannot open the intranet.
+In [**DNS still missing**](https://rowancarpenter10-code.github.io/it-support-lab/#deskcheck/IT-1046), the initial readings match IT-1042. The follow-up now shows a connection and a default route, while the DNS settings are still missing. Five of six checks pass. The caller still cannot open the intranet.
+
+The retest highlights the change from **Watch** to **Investigate** and the handover includes the original problem and a suggested update for the caller.
 
 After comparing any sample retest, **Download comparison (CSV)** saves six rows of readings and statuses. “Reading changed” compares the measurements only. DNS can move from Watch to Investigate while its value stays Missing. [Review the handover exercise](../docs/handover.md) to see why the distinction matters.
 

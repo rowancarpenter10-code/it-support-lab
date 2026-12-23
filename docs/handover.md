@@ -1,10 +1,24 @@
-# A service desk handover for a colleague
+# IT-1046 · The intranet still won’t open
 
-A caller still can’t open the intranet. The laptop is connected again. What would help the next technician pick up the ticket without asking the caller to start over?
+This is a fictional service desk ticket. I’ve written the note I’d give the network team and the update I’d give the caller. They need different details.
 
-For a quick review, go to the [portfolio](https://rowancarpenter10-code.github.io/it-support-lab/) and scroll to **IT-1046**. Switch between **Changed readings** and **Needs investigation**, then select **Download all six checks (CSV)**. The export includes the full retest even when you filter the table.
+## My handover to the network team
 
-To recreate the comparison, use the fictional sample in [Deskcheck](https://rowancarpenter10-code.github.io/it-support-lab/#deskcheck) or open the included `index.html` and select Deskcheck. Choose **DNS still missing**, then **Compare sample retest** and **Download comparison (CSV)**.
+**Open.** One laptop is affected. The caller still can’t open the intranet. Other staff can access it. I’d check whether this is delaying patient care and record the answer before deciding the priority.
+
+**What changed.** The network adapter is up and the default route is back. Five of six checks pass. The IPv4 DNS settings are still missing. The two snapshots alone can’t confirm the cause.
+
+**Next step.** Please check the DNS settings against the approved configuration. I’ll agree a time to call back, ask the caller to reopen the intranet and record the result before closing the ticket.
+
+## What I’d say on the phone
+
+> Your laptop’s connected again, but I know you still can’t open the site. I’ll ask the network team to check a setting. When would be a good time to call you back?
+
+## How I checked the figures
+
+Open [my sample ticket](https://rowancarpenter10-code.github.io/it-support-lab/#handover-example). Switch between **Changed readings** and **Needs investigation**, then select **Download all six checks (CSV)**. The export includes the full retest even when a filter is on.
+
+To recreate it from the first reading, open [Deskcheck on IT-1046](https://rowancarpenter10-code.github.io/it-support-lab/#deskcheck/IT-1046) and select **Compare sample retest**. You can also open `index.html` offline and choose **Deskcheck** then **DNS still missing**.
 
 ## Check the evidence in Excel
 
@@ -21,16 +35,8 @@ Start a blank document with the title **IT-1046 – intranet unavailable**. Use 
 - **Checks** — Which readings recovered and what is still missing?
 - **Next step** — Who should investigate and how will you confirm the caller can work again?
 
-Write a one-sentence update for the caller in plain English. Proofread the ticket number and the results against the spreadsheet. Leave out any names, passwords or personal details.
+Write a short update for the caller in plain English. Proofread the ticket number and the results against the spreadsheet. Leave out any names, passwords or personal details.
 
-## Compare your answer
+## What I’d double-check
 
-Five checks pass. The adapter and default route recovered. The DNS reading still says Missing, but the status changed from Watch to Investigate. A filter showing only changed readings would hide this issue.
-
-**Example handover**
-
-> One laptop is affected. Other staff can open the intranet. The network connection and default route have returned, but DNS settings are still missing and the caller still cannot open the site. Check whether work is being delayed. Ask the network support team to verify the approved settings and arrange a retest with the caller. Keep the ticket open until the outcome is confirmed.
-
-**Example caller update**
-
-> Your laptop is connected again, but the intranet still won’t open. I’ll ask the network team to check one more setting and let you know when we can try again.
+The answer in H2 should be **5**. Filtering for **Yes** shows two readings, the network adapter and the default route. The DNS value stayed at Missing, so that filter hides it. Its status changed from Watch to Investigate. That’s why I look at the outstanding checks as well.
