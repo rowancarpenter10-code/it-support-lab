@@ -428,6 +428,7 @@ function navigate() {
   $(events ? 'eventTab' : 'deskTab').setAttribute('aria-current', 'page');
   $(events ? 'deskTab' : 'eventTab').removeAttribute('aria-current');
   document.title = (events ? 'Eventline' : 'Deskcheck') + ' · Support Lab';
+  put('status', events ? $('total').textContent : $('ticketTitle').textContent + '. ' + $('pass').textContent);
   window.scrollTo(0, 0);
 }
 setScenario('network');
