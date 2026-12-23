@@ -247,7 +247,7 @@ function loadLog(text, demo) {
   report = result;
   selected = page = 0;
   put('logLabel', demo ? 'Sample activity  /  UTC' : 'Local activity  /  UTC');
-  put('total', report.events.length + ' sign-in events');
+  put('total', report.events.length + (report.events.length === 1 ? ' sign-in event' : ' sign-in events'));
   put('count', report.findings.length);
   put(
     'dataSummary',

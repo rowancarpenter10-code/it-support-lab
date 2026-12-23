@@ -14,6 +14,12 @@ function run(...rows) {
   return analyse(rows.join('\n'), 2, 5);
 }
 
+test('the downloadable file reproduces the demo at different thresholds', () => {
+  const log = require('node:fs').readFileSync(require.resolve('./sample.jsonl'), 'utf8');
+  assert.deepEqual(analyse(log), analyse(sample()));
+  assert.deepEqual([4, 5, 6].map((n) => analyse(log, n).findings.length), [2, 1, 0]);
+});
+
 test('the sample prioritises the followed-by-success case and reports ingestion gaps', () => {
   const r = analyse(sample());
   assert.equal(r.events.length, 27);

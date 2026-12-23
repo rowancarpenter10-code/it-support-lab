@@ -1,7 +1,15 @@
 'use strict';
+const first = require('./first.json');
+const second = require('./second.json');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { validate, inspect, compare, handover } = require('./deskcheck');
+
+test('the downloadable network ticket improves from three passes to six', () => {
+  const passes = (data) => inspect(data).filter((row) => row.state === 'Pass').length;
+  assert.deepEqual([passes(first), passes(second)], [3, 6]);
+  assert.equal(compare(first, second).filter((row) => row.changed).length, 3);
+});
 const good = {
   schema: 'deskcheck/1',
   diskFreePct: 24,

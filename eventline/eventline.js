@@ -118,7 +118,7 @@ const Eventline = (() => {
         report.rejected.length +
         ' rejected, ' +
         report.duplicates.length +
-        ' duplicates.',
+        (report.duplicates.length === 1 ? ' duplicate.' : ' duplicates.'),
     ].join('\n');
   }
 

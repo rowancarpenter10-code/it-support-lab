@@ -1,0 +1,9 @@
+{
+  "schema": "deskcheck/1",
+  "diskFreePct": 42,
+  "memoryFreePct": 35,
+  "linkUp": true,
+  "hasRoute": true,
+  "hasDns": true,
+  "spoolerRunning": true
+}
