@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Two interactive IT projects. Compare Windows checks with Deskcheck and investigate sign-in events with Eventline."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file:; img-src 'self' file: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Support Lab</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+    <script src="deskcheck/deskcheck.js" defer></script>
+    <script src="eventline/eventline.js" defer></script>
+    <script src="lab.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#deskcheck"
+          ><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="36" height="36" rx="10" fill="#10313d" />
+            <path
+              d="M6 19h6l4-10 5 18 4-10h5"
+              stroke="#64efcb"
+              stroke-width="3"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg
+          >Support Lab</a
+        >
+        <nav aria-label="Projects">
+          <a href="#deskcheck" id="deskTab"><span data-icon="screen"></span>Deskcheck</a>
+          <a href="#eventline" id="eventTab"><span data-icon="chart"></span>Eventline</a>
+        </nav>
+        <a
+          class="source"
+          href="https://github.com/rowancarpenter10-code/it-support-lab"
+          target="_blank"
+          rel="noopener noreferrer"
+          >View source <span data-icon="external"></span
+        ></a>
+      </div>
+    </header>
+    <noscript>Enable JavaScript to inspect the sample cases.</noscript>
+    <main class="wrap">
+      <section id="desk">
+        <div class="heading">
+          <div>
+            <h1>Workstation diagnostics</h1>
+            <p>Compare Windows health checks and prepare a ticket handover.</p>
+          </div>
+          <div class="actions">
+            <select id="scenario" aria-label="Choose sample ticket">
+              <option value="network">Network issue</option>
+              <option value="storage">Slow laptop</option>
+              <option value="print">Printing issue</option>
+              <option value="unknown">Partial readings</option>
+              <option value="file" disabled hidden>Local snapshot</option>
+            </select>
+            <button id="importDesk"><span data-icon="upload"></span>Load snapshot</button>
+          </div>
+        </div>
+        <div class="hero ticket">
+          <div class="ticketText">
+            <div class="eyebrow" id="ticketId"></div>
+            <h2 id="ticketTitle"></h2>
+            <p id="ticketBody"></p>
+          </div>
+          <img src="workstation.svg" alt="" width="396" height="216" />
+        </div>
+        <div class="columns">
+          <article>
+            <div class="cardTitle">
+              <h2>Diagnostic results</h2>
+              <span id="pass" class="muted"></span>
+            </div>
+            <div id="checks"></div>
+          </article>
+          <div class="side">
+            <article class="step">
+              <div class="eyebrow">
+                <span data-icon="target"></span><span id="stepLabel">Next action</span>
+              </div>
+              <h2 id="stepTitle"></h2>
+              <p id="advice"></p>
+              <div class="stack">
+                <button class="primary" id="retest"></button>
+                <button id="handover"><span data-icon="note"></span>View handover</button>
+              </div>
+            </article>
+            <details>
+              <summary>How the checks work</summary>
+              <p>
+                Expand any result to see the reasoning. Under 5% free disk or memory needs
+                investigation. Under 15% prompts a watch. These are demo thresholds. When the link
+                is down, recheck the route and DNS after reconnecting.
+              </p>
+              <p>
+                Use Get-Deskcheck.ps1 to create a snapshot locally. Only open files you are allowed
+                to review.
+              </p>
+              <button id="downloadDesk">Download example JSON</button>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section id="events" hidden>
+        <div class="heading">
+          <div>
+            <h1>Sign-in review</h1>
+            <p>Find repeated failures and check what happened next.</p>
+          </div>
+          <div class="actions">
+            <button id="resetLog">Reset demo</button
+            ><button id="importLog"><span data-icon="upload"></span>Load JSONL</button>
+          </div>
+        </div>
+        <div class="hero activity">
+          <div class="chartTop">
+            <div>
+              <div id="logLabel" class="eyebrow"></div>
+              <h2 id="total"></h2>
+            </div>
+            <div class="legend"><span>Success</span><span>Failure</span></div>
+          </div>
+          <div id="chart"></div>
+          <div class="axis"><span id="from"></span><span id="to"></span></div>
+        </div>
+        <div class="columns cases">
+          <div class="side">
+            <article>
+              <div class="cardTitle">
+                <h2>Cases for review</h2>
+                <span class="count" id="count"></span>
+              </div>
+              <div class="filters">
+                <label
+                  >Failures
+                  <select id="threshold" aria-label="Minimum failures">
+                    <option>2</option>
+                    <option>3</option>
+                    <option selected>4</option>
+                    <option>5</option>
+                    <option>6</option>
+                    <option>8</option>
+                  </select></label
+                >
+                <label
+                  >Window
+                  <select id="minutes" aria-label="Time window">
+                    <option value="1">1 min</option>
+                    <option value="3">3 min</option>
+                    <option value="5" selected>5 min</option>
+                    <option value="10">10 min</option>
+                    <option value="30">30 min</option>
+                  </select></label
+                >
+              </div>
+              <div id="findings"></div>
+            </article>
+            <details>
+              <summary id="dataSummary"></summary>
+              <p id="quality"></p>
+              <p>
+                Each case groups one account and source. A success within the window after the last
+                failure raises the priority. A success also starts a fresh count.
+              </p>
+              <button id="sampleLog">Download sample log</button>
+            </details>
+          </div>
+          <article class="evidence">
+            <div class="cardTitle">
+              <h2>Case evidence</h2>
+              <button id="report"><span data-icon="note"></span>Review notes</button>
+            </div>
+            <div id="caseBody"></div>
+          </article>
+        </div>
+      </section>
+      <footer>
+        <span><span data-icon="lock"></span>Files stay in this browser</span
+        ><span
+          >Support Lab &nbsp; / &nbsp;
+          <a href="https://github.com/rowancarpenter10-code/it-support-lab#readme"
+            >Documentation</a
+          ></span
+        >
+      </footer>
+    </main>
+    <input id="upload" type="file" hidden />
+    <dialog id="modal" aria-labelledby="dialogTitle">
+      <div class="cardTitle">
+        <h2 id="dialogTitle"></h2>
+        <button id="close" aria-label="Close" data-icon="close"></button>
+      </div>
+      <pre id="content"></pre>
+      <div class="actions"><button id="save" class="primary">Download notes</button></div>
+    </dialog>
+    <div class="sr" id="status" role="status"></div>
+  </body>
+</html>
