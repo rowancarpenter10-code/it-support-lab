@@ -1,10 +1,14 @@
 # Support Lab
 
+I’m Rowan Carpenter. I’m looking for my first IT role and I’m interested in how a service desk helps staff get back to work. These cases show the questions I’d ask, the evidence I’d record and when I’d ask for help.
+
+[**Open the portfolio**](https://rowancarpenter10-code.github.io/it-support-lab/)
+
 [**Try Deskcheck**](https://rowancarpenter10-code.github.io/it-support-lab/#deskcheck) · [**Try Eventline**](https://rowancarpenter10-code.github.io/it-support-lab/#eventline) · [Download both projects](https://github.com/rowancarpenter10-code/it-support-lab/archive/refs/heads/main.zip)
 
 [![Lab checks](https://github.com/rowancarpenter10-code/it-support-lab/actions/workflows/checks.yml/badge.svg)](https://github.com/rowancarpenter10-code/it-support-lab/actions/workflows/checks.yml)
 
-Two hands-on IT projects for practising how to investigate a fault, weigh evidence and communicate the next step. Both demos open with fictional records and run in the browser. No sign-in or installation is needed.
+Both demos run in the browser with fictional data. They’re learning exercises. Codex generated the software and ran the initial checks. No real support tickets or patient data are used.
 
 | [Deskcheck · Windows support](https://rowancarpenter10-code.github.io/it-support-lab/#deskcheck) | [Eventline · Sign-in review](https://rowancarpenter10-code.github.io/it-support-lab/#eventline) |
 | --- | --- |
@@ -18,7 +22,10 @@ A new starter cannot open email or the intranet. Three checks look wrong. **Whic
 1. Open [the network ticket](https://rowancarpenter10-code.github.io/it-support-lab/#deskcheck). Expand **IPv4 DNS settings** to see why it can wait.
 2. Select **Compare sample retest**. The link, route and DNS readings recover together. Three passes become six.
 3. Open **View handover**. The note preserves both sets of readings and asks the user to retry the original task.
-4. Try **Slow laptop**. Freeing disk space leaves one warning, so a partial improvement still needs a follow-up.
+4. Try **DNS still missing** and compare the retest. Five checks pass. The DNS reading stays the same, but its priority changes when the connection comes back.
+5. Choose **Download comparison (CSV)** to review all six checks in a spreadsheet. [Practise writing a handover](docs/handover.md) from the results.
+
+**Other examples** include a slow laptop, a stuck print queue and a partial set of readings.
 
 [Read the case notes and run the Windows collector](deskcheck/README.md) · [Review the rules](deskcheck/deskcheck.js) · [See the tests](deskcheck/deskcheck.test.js)
 
@@ -34,7 +41,7 @@ A log contains 29 lines. **Which sign-in should be checked with the user first?*
 
 ## Run locally
 
-Extract the ZIP and open `index.html` in a current browser. All scripts, styles and illustrations are included. The interface reads selected files in memory. Refreshing the page restores the examples. Exported notes stay wherever you save them.
+Extract the ZIP and open `index.html` in a current browser. The portfolio opens first. The direct links ending in `#deskcheck` and `#eventline` open each demo. All scripts, styles and illustrations are included. The interface reads selected files in memory. Refreshing the page restores the examples. Exported notes stay wherever you save them.
 
 With Node.js 22 or later, run these commands from the project root.
 

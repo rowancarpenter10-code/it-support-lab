@@ -784,3 +784,125 @@ dialog .actions {
     width: 100%;
   }
 }
+
+/* Project overview */
+body { font-size: 1rem; }
+.bar .source { gap: 7px; }
+nav a { padding-inline: 16px; }
+.intro {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  align-items: center;
+  margin: 30px 0 32px;
+  background: radial-gradient(ellipse 45% 160% at 82% 55%,#0a5961, transparent),
+    linear-gradient(110deg,#0b2433, #0a3440);
+}
+.introCopy { padding: 38px 0 41px 42px; position: relative; z-index: 1; }
+.intro .eyebrow { font-size: .8rem; letter-spacing: .155em; color: #74f0d1; }
+.intro h1 {
+  font-size: clamp(2.5rem, 4.6vw, 4rem);
+  font-weight: 700;
+  line-height: 1.08;
+  margin: 13px 0 16px;
+  letter-spacing: -.055em;
+}
+.intro p { color: #d9ecf0; max-width: 54ch; font-size: 1.0625rem; line-height: 1.58; }
+.intro img { width: 100%; height: 100%; object-fit: contain; mask-image: linear-gradient(90deg,transparent,#000 17%,#000 87%,transparent); }
+.projectTitle { display: flex; gap: 8px 24px; align-items: baseline; flex-wrap: wrap; justify-content: space-between; margin: 0 0 16px; }
+.projectTitle h2 { font-size: 1.675rem; letter-spacing: -.045em; }
+.projectTitle p { font-size: .91rem; }
+.projects { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px; align-items: start; }
+.project { padding: 26px 28px 0; box-shadow: 0 3px 9px #10374505; }
+.projectTop { display: flex; align-items: center; gap: 15px; }
+.projectIcon { display: grid; place-items: center; height: 48px; width: 48px; border-radius: 13px; background: #dbf5ed; color: #006b5c; }
+.projectIcon svg { width: 25px; height: 25px; }
+.eventProject .projectIcon { background: #e7edfc; color: #385490; }
+.project h3 { font-size: 1.55rem; line-height: 1.15; letter-spacing: -.045em; margin: 0; }
+.projectTop p { font-size: .92rem; margin-top: 3px; line-height: 1.4; }
+.project > p { margin: 17px 0; line-height: 1.5; color: #314d5b; min-height: 3em; }
+.previewData {
+  background: #f3f7f8; border-radius: 11px; height: 94px; padding: 12px 18px;
+  display: flex; justify-content: center; flex-direction: column; gap: 10px;
+  font-size: .875rem; color: #385565; font-variant-numeric: tabular-nums;
+}
+.passLine { display: grid; grid-template-columns: 48px 1fr 92px; gap: 12px; align-items: center; }
+.passLine b { text-align: right; font-size: .84rem; color: #183e45; }
+.passLine div { display: flex; gap: 4px; }
+.passLine i { height: 11px; width: 100%; background: #d7e3e6; border-radius: 3px; }
+.passLine .ok { background: #0b877b; }
+#eventPreview { gap: 5px; }
+.sequence { position: relative; display: flex; justify-content: space-between; }
+.sequence:before { content: ''; height: 2px; background: #c7d8de; position: absolute; left: 7%; right: 7%; top: 11px; }
+.sequence > div { position: relative; display: grid; justify-items: center; gap: 4px; }
+.sequence i { display: grid; place-items: center; height: 24px; width: 24px; font: bold 1rem Arial,sans-serif;
+  color: #963b20; background: #ffdfcd; border-radius: 100%; box-shadow: 0 0 0 3px #f3f7f8; }
+.sequence .succeeded i { color: white; background: #007a69; }
+.sequence span { font-size: .75rem; }
+.sequenceCaption { text-align: center; font-size: .85rem; font-weight: 600; }
+.projectLinks { display: flex; align-items: center; gap: 21px; margin: 20px 0; }
+.projectLinks a { font-size: .94rem; color: var(--teal); text-underline-offset: 4px; font-weight: 600; }
+.projectLinks .launch { color: white; background: var(--teal); text-decoration: none; border-radius: 9px; padding: 11px 21px; }
+.projectLinks .launch:hover { background: #004e45; }
+.projectLinks a:not(.launch):hover { color: var(--ink); }
+.project details { border-top: 1px solid var(--rule); }
+.project details summary { min-height: 57px; display: flex; align-items: center; justify-content: space-between; font-size: .94rem; }
+.project summary:hover { color: var(--teal); }
+.project details p { margin-bottom: 16px; }
+.project details p:last-child { margin-bottom: 24px; }
+.learning { margin: 34px 0; display: grid; grid-template-columns: 1fr 3fr; align-items: baseline; gap: 18px; }
+.learning h2 { font-size: 1.33rem; }
+.learning p { max-width: 86ch; }
+section h1[tabindex="-1"]:focus { outline: none; }
+.bar .source:hover { color: var(--teal); }
+@media(max-width: 1050px) {
+  .project > p { min-height: 4.5em; }
+  .project { padding: 22px 22px 0; }
+  .introCopy { padding: 32px 0 32px 32px; }
+  .passLine { gap: 7px; }
+  .previewData { padding-inline: 13px; }
+  .learning { grid-template-columns: 1fr 2.4fr; }
+  nav a { padding-inline: 12px; }
+}
+@media(max-width: 880px) {
+  .projects { grid-template-columns: 1fr; gap: 16px; }
+  .project > p { min-height: auto; }
+  .bar nav svg { display: none; }
+  .bar nav a { gap: 0; }
+  .intro { grid-template-columns: 1.7fr 1fr; }
+  .intro img { width: 116%; margin-left: -10%; }
+  .learning { grid-template-columns: 1fr; gap: 8px; }
+  .projectTitle { flex-direction: column; }
+  .projectTitle h2 { font-size: 1.5rem; }
+  .stack button:last-child:not([hidden]) { grid-column: 1/-1; }
+}
+@media(max-width: 700px) {
+  .bar nav a { padding-inline: 5px; }
+  .intro { grid-template-columns: 1fr; margin: 20px 0 24px; }
+  .introCopy { padding: 26px 22px 0; }
+  .intro .eyebrow { font-size: .75rem; }
+  .intro h1 { font-size: clamp(1.85rem, 8.3vw, 2.7rem); margin: 9px 0 12px; }
+  .intro p { font-size: 1rem; }
+  .intro img { width: 100%; height: 145px; margin: 4px auto 9px; }
+  .project { padding: 20px 18px 0; }
+  .projectTitle { gap: 4px; }
+  .project h3 { font-size: 1.4rem; }
+  .projectTop { gap: 12px; }
+  .projectIcon { width: 43px; height: 43px; }
+  .projectLinks { gap: 17px; }
+  .projectLinks .launch { padding-inline: 15px; }
+  .sequence span { font-size: .75rem; }
+  .previewData { padding-inline: 10px; }
+  .learning { margin: 24px 0; }
+}
+@media(max-width: 415px) {
+  .sequence span { display: none; }
+  .sequence > div { margin-inline: 4px; }
+  #eventPreview { gap: 12px; }
+  .projectLinks a, .project details summary { font-size: .875rem; }
+  .projectTop p { font-size: .86rem; }
+  .passLine div { gap: 2px; }
+  .passLine { grid-template-columns: 40px 1fr 86px; }
+  .passLine b { font-size: .79rem; }
+  .projectLinks .launch { padding-inline: 12px; }
+  .projectLinks { gap: 13px; }
+}

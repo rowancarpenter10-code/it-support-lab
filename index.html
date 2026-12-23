@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Two interactive IT projects. Compare Windows checks with Deskcheck and investigate sign-in events with Eventline."
+      content="Rowan Carpenter’s IT support portfolio. Try two fictional cases, compare Windows checks and review sign-in events."
     />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file:; img-src 'self' file: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
-    <title>Support Lab</title>
+    <title>Rowan Carpenter · IT support portfolio</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="style.css" />
     <script src="deskcheck/deskcheck.js" defer></script>
@@ -21,7 +21,7 @@
   <body>
     <header>
       <div class="wrap bar">
-        <a class="brand" href="#deskcheck"
+        <a class="brand" href="#portfolio"
           ><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
             <rect width="36" height="36" rx="10" fill="#10313d" />
             <path
@@ -34,7 +34,8 @@
             /></svg
           >Support Lab</a
         >
-        <nav aria-label="Projects">
+        <nav aria-label="Support Lab">
+          <a href="#portfolio" id="portfolioTab"><span data-icon="overview"></span>Portfolio</a>
           <a href="#deskcheck" id="deskTab"><span data-icon="screen"></span>Deskcheck</a>
           <a href="#eventline" id="eventTab"><span data-icon="chart"></span>Eventline</a>
         </nav>
@@ -43,13 +44,66 @@
           href="https://github.com/rowancarpenter10-code/it-support-lab"
           target="_blank"
           rel="noopener noreferrer"
-          >View source <span data-icon="external"></span
-        ></a>
+          ><span data-icon="code"></span>GitHub</a>
       </div>
     </header>
     <noscript>Enable JavaScript to inspect the sample cases.</noscript>
     <main class="wrap">
-      <section id="desk">
+      <section id="portfolio" aria-labelledby="portfolioName">
+        <div class="intro hero">
+          <div class="introCopy">
+            <div class="eyebrow">IT support portfolio</div>
+            <h1 id="portfolioName">Rowan Carpenter</h1>
+            <p>I’m looking for my first IT role. I enjoy troubleshooting Windows PCs and explaining what to try next in plain English. I’d like to help NHS staff get back to patient care quickly.</p>
+          </div>
+          <img src="workstation.svg" width="396" height="216" alt="" />
+        </div>
+        <div class="projectTitle">
+          <h2>Service desk projects</h2>
+          <p>Both demos are AI-assisted simulations using fictional records.</p>
+        </div>
+        <div class="projects">
+          <article class="project" aria-labelledby="deskProject">
+            <div class="projectTop">
+              <span class="projectIcon" data-icon="screen"></span>
+              <div><h3 id="deskProject">Deskcheck</h3><p>Windows troubleshooting</p></div>
+            </div>
+            <p>A new starter can’t open email or the intranet. Everyone else is online. Which check would you start with?</p>
+            <div class="previewData" id="deskPreview" role="group" aria-label="Sample checks passed"></div>
+            <div class="projectLinks">
+              <a class="launch" href="#deskcheck" id="openDesk">Open Deskcheck</a>
+              <a href="https://github.com/rowancarpenter10-code/it-support-lab/tree/main/deskcheck" target="_blank" rel="noopener noreferrer">View code</a>
+            </div>
+            <details>
+              <summary>How I’d handle the call</summary>
+              <p>I’d ask what the caller needs to do and whether anything is delaying patient care. The PC shows no network connection, which could also explain the two missing network settings. I’d check the cable or Wi-Fi first.</p>
+              <p>Even if all six checks pass, I’d stay on the line and ask, “Can you open the intranet and send a test email now?” If either still fails, I’d record the error, the time and what we tried for the next technician.</p>
+            </details>
+          </article>
+          <article class="project eventProject" aria-labelledby="eventProject">
+            <div class="projectTop">
+              <span class="projectIcon" data-icon="chart"></span>
+              <div><h3 id="eventProject">Eventline</h3><p>Account access and sign-ins</p></div>
+            </div>
+            <p>Five attempts to sign in fail. The next one works on the same device. What would you check before drawing a conclusion?</p>
+            <div class="previewData" id="eventPreview" role="group" aria-label="Sample sign-in sequence"></div>
+            <div class="projectLinks">
+              <a class="launch" href="#eventline" id="openEvent">Open Eventline</a>
+              <a href="https://github.com/rowancarpenter10-code/it-support-lab/tree/main/eventline" target="_blank" rel="noopener noreferrer">View code</a>
+            </div>
+            <details>
+              <summary>How I’d check the sign-in</summary>
+              <p>Someone might have remembered their password after a few tries. The log shows when the sign-in happened, but it can’t tell me who was at the keyboard.</p>
+              <p>I’d follow the service desk’s identity checks, then ask if the person recognises the activity. I’d never ask for a password. If the sign-in was unfamiliar, I’d escalate it with the relevant times and event IDs.</p>
+            </details>
+          </article>
+        </div>
+        <section class="learning" aria-labelledby="learningTitle">
+          <h2 id="learningTitle">What I’m learning</h2>
+          <p>I use Windows PCs and I’m learning basic Linux commands, coding and cybersecurity through practical exercises, including beginner TryHackMe labs. I’d like to learn how to manage staff accounts safely in Active Directory under supervision.</p>
+        </section>
+      </section>
+      <section id="desk" hidden>
         <div class="heading">
           <div>
             <h1>Workstation diagnostics</h1>
@@ -58,6 +112,7 @@
           <div class="actions">
             <select id="scenario" aria-label="Choose sample ticket">
               <option value="network">Network issue</option>
+              <option value="dns">DNS still missing</option>
               <option value="storage">Slow laptop</option>
               <option value="print">Printing issue</option>
               <option value="unknown">Partial readings</option>
@@ -92,6 +147,7 @@
               <div class="stack">
                 <button class="primary" id="retest"></button>
                 <button id="handover"><span data-icon="note"></span>View handover</button>
+                <button id="downloadComparison" hidden><span data-icon="download"></span>Download comparison (CSV)</button>
               </div>
             </article>
             <details>
@@ -184,7 +240,7 @@
         </div>
       </section>
       <footer>
-        <span><span data-icon="lock"></span>Files stay in this browser</span
+        <span><span data-icon="lock"></span>Files are processed in your browser</span
         ><span
           >Support Lab &nbsp; / &nbsp;
           <a href="https://github.com/rowancarpenter10-code/it-support-lab#readme"

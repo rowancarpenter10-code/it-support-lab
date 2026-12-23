@@ -122,6 +122,17 @@ const Deskcheck = (() => {
         : 'The checks look clear. Could you try the original task again and tell me what happens?',
     ].join('\n');
   }
-  return { validate, inspect, compare, handover };
+  // Only export the six validated readings and fixed labels. No device or ticket identifiers.
+  function comparisonCsv(before, after) {
+    const original = new Map(inspect(before).map((row) => [row.key, row.state]));
+    const rows = compare(before, after).map((row) => [
+      row.name, row.previous, row.value, original.get(row.key), row.state, row.changed ? 'Yes' : 'No',
+    ]);
+    const heading = ['Check', 'Before', 'Retest', 'Initial status', 'Retest status', 'Reading changed'];
+    const quote = (value) => '"' + String(value).replaceAll('"', '""') + '"';
+    return [heading, ...rows].map((row) => row.map(quote).join(',')).join('\r\n') + '\r\n';
+  }
+
+  return { validate, inspect, compare, handover, comparisonCsv };
 })();
 if (typeof module !== 'undefined') module.exports = Deskcheck;

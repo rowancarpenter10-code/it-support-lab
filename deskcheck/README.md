@@ -24,6 +24,14 @@
 
 The follow-up is a separate simulated snapshot. It establishes that readings changed. It cannot identify what restored the connection.
 
+## Ticket IT-1046
+
+In **DNS still missing**, the initial readings match IT-1042. The follow-up now shows a connection and a default route, while the DNS settings are still missing. Five of six checks pass. The caller still cannot open the intranet.
+
+After comparing any sample retest, **Download comparison (CSV)** saves six rows of readings and statuses. “Reading changed” compares the measurements only. DNS can move from Watch to Investigate while its value stays Missing. [Review the handover exercise](../docs/handover.md) to see why the distinction matters.
+
+CSV export is available for the fictional samples only. The text handover remains available for local snapshots.
+
 ## Reproduce the comparison
 
 In Deskcheck choose **Load snapshot** and open [first.json](first.json). Choose **Load follow-up JSON** and open [second.json](second.json). Three readings change. Export the handover or return to the initial inspection.

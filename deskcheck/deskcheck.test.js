@@ -3,7 +3,7 @@ const first = require('./first.json');
 const second = require('./second.json');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { validate, inspect, compare, handover } = require('./deskcheck');
+const { validate, inspect, compare, handover, comparisonCsv } = require('./deskcheck');
 
 test('the downloadable network ticket improves from three passes to six', () => {
   const passes = (data) => inspect(data).filter((row) => row.state === 'Pass').length;
@@ -73,4 +73,28 @@ test('invalid readings fail at the import boundary', () => {
     { diskFreePct: NaN },
   ])
     assert.throws(() => validate({ ...good, ...patch }));
+});
+
+test('a restored connection with missing DNS still needs investigation', () => {
+  const rows = compare(first, { ...second, hasDns: false });
+  assert.equal(rows.filter((r) => r.state === 'Pass').length, 5);
+  assert.equal(rows[0].key, 'hasDns');
+  assert.equal(rows[0].state, 'Investigate');
+  assert.equal(rows[0].changed, false);
+  assert.equal(rows.filter((r) => r.changed).length, 2);
+});
+
+test('CSV distinguishes readings from assessments and omits extra fields', () => {
+  const csv = comparisonCsv({ ...first, username: 'never-export' }, { ...second, hasDns: false });
+  assert.equal(csv.trim().split('\r\n').length, 7);
+  assert.match(csv, /"IPv4 DNS settings","Missing","Missing","Watch","Investigate","No"/);
+  assert.match(csv, /"Network adapter","No link","Up","Investigate","Pass","Yes"/);
+  assert.doesNotMatch(csv, /never-export/);
+  assert.equal(comparisonCsv(first, second).match(/"Yes"/g).length, 3);
+  assert.throws(() => comparisonCsv(first, { ...second, diskFreePct: '=A1' }));
+});
+
+test('unavailable measurements remain unknown in CSV', () => {
+  const csv = comparisonCsv({ ...first, memoryFreePct: null }, { ...second, memoryFreePct: 0 });
+  assert.match(csv, /"Physical memory","Unavailable","0% free","Unknown","Investigate","Yes"/);
 });

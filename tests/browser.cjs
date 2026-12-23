@@ -48,6 +48,18 @@ async function run() {
       }
       await page.setViewportSize({ width: 1340, height: 960 });
     }
+    await byId('portfolioName').waitFor();
+    await layouts('portfolio');
+    assert.match(await value('deskPreview'), /3 of 6 passed/);
+    assert.match(await value('eventPreview'), /5 failures/);
+    await click('openEvent');
+    await byId('events').waitFor();
+    assert.equal(await value('count'), '2');
+    await click('portfolioTab');
+    await click('openDesk');
+    await byId('desk').waitFor();
+    assert.equal(await byId('deskTab').getAttribute('aria-current'), 'page');
+    assert.equal(await byId('downloadComparison').isVisible(), false);
     assert.equal(await value('pass'), '3 of 6 passed');
     await layouts('deskcheck');
     await click('retest');
@@ -58,6 +70,15 @@ async function run() {
     await click('save');
     assert.match(await readFile(await (await download).path(), 'utf8'), /IT-1042/);
     await click('close');
+    await byId('scenario').selectOption('dns');
+    await click('retest');
+    assert.equal(await value('pass'), '5 of 6 passed');
+    assert.equal(await value('stepTitle'), 'Verify DNS settings');
+    const csv = page.waitForEvent('download');
+    await click('downloadComparison');
+    const result = await csv;
+    assert.equal(result.suggestedFilename(), 'IT-1046-comparison.csv');
+    assert.match(await readFile(await result.path(), 'utf8'), /"Watch","Investigate","No"/);
     for (const [name, passes] of [
       ['storage', 5],
       ['unknown', 5],
@@ -79,7 +100,8 @@ async function run() {
     await load('importDesk', 'sample.json', JSON.stringify({ ...clean, hasDns: false }));
     await page.getByText('Verify DNS settings', { exact: true }).waitFor();
     await load('retest', 'second.json', JSON.stringify(clean));
-    await page.getByText('6 of 6 passed').waitFor();
+    await byId('pass').filter({ hasText: '6 of 6 passed' }).waitFor();
+    assert.equal(await byId('downloadComparison').isVisible(), false);
     await load('importDesk', 'invalid.json', '<invalid>');
     await byId('modal').waitFor();
     await click('close');
@@ -100,15 +122,19 @@ async function run() {
     assert.equal(await byId('report').isDisabled(), true);
     await click('resetLog');
     await load('importLog', 'test.jsonl', sample().split('\n').slice(0, 6).join('\n'));
-    await page.getByText('6 sign-in events').waitFor();
+    await byId('total').filter({ hasText: '6 sign-in events' }).waitFor();
     assert.equal(await value('count'), '1');
     await load('importLog', 'bad.jsonl', '{}');
     await byId('modal').waitFor();
     await click('close');
     assert.equal(await value('count'), '1');
     await click('resetLog');
+    await click('portfolioTab');
+    await byId('portfolioName').waitFor();
+    assert.equal(await byId('portfolioTab').getAttribute('aria-current'), 'page');
+    assert.match(await value('deskPreview'), /3 of 6 passed/);
     assert.deepEqual(errors, []);
-    console.log('Both projects passed the offline browser checks at five widths.');
+    console.log('The portfolio and both projects passed the offline browser checks at five widths.');
   } finally {
     await browser.close();
   }

@@ -5,6 +5,9 @@ const put = (id, value) => {
   $(id).textContent = value;
 };
 const icons = {
+  overview: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+  code: 'm7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16',
+  download: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
   screen: 'M3 4h18v13H3z M12 17v4m-4 0h8 M6 11h3l2-4 3 7 2-3h2',
   chart: 'M3 3v18h18 M8 16v-4m5 4V6m5 10V9',
   external: 'M7 17 18 6M7 6h11v11',
@@ -42,9 +45,9 @@ function showDialog(title, body, filename) {
 }
 $('close').onclick = () => $('modal').close();
 
-function download(filename, data) {
+function download(filename, data, type = 'text/plain;charset=utf-8') {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([data], { type: 'text/plain;charset=utf-8' }));
+  a.href = URL.createObjectURL(new Blob([data], { type }));
   a.download = filename;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
@@ -88,6 +91,14 @@ const scenarios = {
     after: {},
     follow:
       'The network link is back. The route and DNS settings are now present. Confirm email and the intranet both work.',
+  },
+  dns: {
+    id: 'IT-1046',
+    title: 'The intranet still won’t open',
+    detail: 'A laptop has lost its connection. The caller needs the intranet and other staff can still reach it.',
+    before: { linkUp: false, hasRoute: false, hasDns: false },
+    after: { hasDns: false },
+    follow: 'The connection and route are back. DNS settings are still missing. The caller still cannot open the intranet.',
   },
   storage: {
     id: 'IT-1043',
@@ -175,6 +186,7 @@ function drawDesk() {
         '</p></details>',
     )
     .join('');
+  $('downloadComparison').hidden = !after || local;
   const top = rows[0];
   put('stepLabel', after ? 'Follow-up' : 'Next action');
   const titles = {
@@ -232,6 +244,10 @@ $('handover').onclick = () =>
     Deskcheck.handover(active.id + ' / ' + active.title, before, after),
     'deskcheck.local.txt',
   );
+$('downloadComparison').onclick = () => {
+  if (!after || active === scenarios.file) return;
+  download(active.id + '-comparison.csv', Deskcheck.comparisonCsv(before, after), 'text/csv;charset=utf-8');
+};
 $('downloadDesk').onclick = () =>
   download('sample.json', JSON.stringify({ ...baseline, ...scenarios.network.before }, null, 2));
 
@@ -421,17 +437,66 @@ $('report').onclick = () =>
     'eventline.local.txt',
   );
 
-function navigate() {
-  const events = location.hash === '#eventline';
-  $('desk').hidden = events;
-  $('events').hidden = !events;
-  $(events ? 'eventTab' : 'deskTab').setAttribute('aria-current', 'page');
-  $(events ? 'deskTab' : 'eventTab').removeAttribute('aria-current');
-  document.title = (events ? 'Eventline' : 'Deskcheck') + ' · Support Lab';
-  put('status', events ? $('total').textContent : $('ticketTitle').textContent + '. ' + $('pass').textContent);
+// Portfolio previews use the built-in samples exclusively, even after a local import.
+function drawPortfolio() {
+  const network = scenarios.network;
+  for (const [label, snapshot] of [['Initial', network.before], ['Retest', network.after]]) {
+    const rows = Deskcheck.inspect({ ...baseline, ...snapshot });
+    const passed = rows.filter((row) => row.state === 'Pass').length;
+    const line = document.createElement('div');
+    line.className = 'passLine';
+    const pieces = rows.map((_, i) => i < passed ? '<i class="ok"></i>' : '<i></i>').join('');
+    line.innerHTML = '<span>' + label + '</span><div aria-hidden="true">' + pieces +
+      '</div><b>' + passed + ' of ' + rows.length + ' passed</b>';
+    $('deskPreview').append(line);
+  }
+  const first = Eventline.analyse(Eventline.sample()).findings[0];
+  const sequence = [...first.failures, ...(first.success ? [first.success] : [])];
+  const plot = document.createElement('div');
+  plot.className = 'sequence';
+  for (const event of sequence) {
+    const marker = document.createElement('div');
+    const success = event.result === 'success';
+    marker.className = success ? 'succeeded' : 'failed';
+    const time = event.time.slice(11, 19);
+    marker.innerHTML = '<i aria-hidden="true">' + (success ? '✓' : '×') + '</i><span>' + time + '</span>';
+    marker.setAttribute('role', 'img');
+    marker.setAttribute('aria-label', time + ' UTC, ' + event.result);
+    plot.append(marker);
+  }
+  $('eventPreview').append(plot);
+  const caption = document.createElement('div');
+  caption.className = 'sequenceCaption';
+  caption.textContent = first.failures.length + ' failures' + (first.success ? ' then a success' : '') + ' on one device';
+  $('eventPreview').append(caption);
+}
+
+const pages = {
+  portfolio: ['portfolio', 'Rowan Carpenter · IT support portfolio'],
+  deskcheck: ['desk', 'Deskcheck · Support Lab'],
+  eventline: ['events', 'Eventline · Support Lab'],
+};
+function navigate(event) {
+  const hash = location.hash.slice(1);
+  const key = Object.hasOwn(pages, hash) ? hash : 'portfolio';
+  for (const [name, [section]] of Object.entries(pages)) {
+    $(section).hidden = key !== name;
+    const link = document.querySelector('nav a[href="#' + name + '"]');
+    if (key === name) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  document.title = pages[key][1];
+  const target = $(pages[key][0]).querySelector('h1');
+  if (event) {
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+  }
+  put('status', key === 'eventline' ? $('total').textContent :
+    key === 'deskcheck' ? $('ticketTitle').textContent + '. ' + $('pass').textContent : '');
   window.scrollTo(0, 0);
 }
 setScenario('network');
 loadLog(Eventline.sample(), true);
+drawPortfolio();
 window.addEventListener('hashchange', navigate);
 navigate();
