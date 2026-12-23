@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+.env
+*.local.*
+*.log
+.DS_Store
+Thumbs.db
+playwright-report/
+test-results/
+private/
