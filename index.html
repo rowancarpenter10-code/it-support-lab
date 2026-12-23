@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Rowan Carpenter’s IT support portfolio. Try two fictional cases, compare Windows checks and review sign-in events."
+      content="Rowan Carpenter’s first-line IT support portfolio. Compare Windows checks, review sign-ins and see a sample handover to the network team."
     />
     <meta
       http-equiv="Content-Security-Policy"
@@ -52,15 +52,16 @@
       <section id="portfolio" aria-labelledby="portfolioName">
         <div class="intro hero">
           <div class="introCopy">
-            <div class="eyebrow">IT support portfolio</div>
+            <div class="eyebrow">IT support portfolio · Devon, UK</div>
             <h1 id="portfolioName">Rowan Carpenter</h1>
-            <p>I’m looking for my first IT role. I enjoy troubleshooting Windows PCs and explaining what to try next in plain English. I’d like to help NHS staff get back to patient care quickly.</p>
+            <p>I’m looking for my first IT support apprenticeship. I enjoy troubleshooting Windows PCs and explaining what to try next. I’d like to help NHS staff get back to patient care quickly.</p>
+            <a class="onePage" href="docs/Rowan-Carpenter-Portfolio.pdf"><span data-icon="note"></span>One-page portfolio (PDF)</a>
           </div>
           <img src="workstation.svg" width="396" height="216" alt="" />
         </div>
         <div class="projectTitle">
           <h2>Service desk projects</h2>
-          <p>Both demos are AI-assisted simulations using fictional records.</p>
+          <p>These exercises use fictional records. No patient data is included.</p>
         </div>
         <div class="projects">
           <article class="project" aria-labelledby="deskProject">
@@ -98,9 +99,59 @@
             </details>
           </article>
         </div>
-        <section class="learning" aria-labelledby="learningTitle">
+        <article class="handoff" aria-labelledby="caseTitle">
+          <div class="caseStory">
+            <div class="eyebrow">Sample handover &nbsp; / &nbsp; IT-1046 &nbsp; / &nbsp; Open</div>
+            <h2 id="caseTitle">The laptop is back online. Why keep the ticket open?</h2>
+            <p>One caller still can’t open the intranet. Colleagues can. I’d check whether this is delaying patient care and record the impact before passing the ticket on.</p>
+            <p>The connection and default route have recovered. DNS settings are still missing. I’d ask the network team to check the approved settings and arrange a retest with the caller.</p>
+            <blockquote>“Your laptop is connected again. I’ll ask the network team to check one more setting and let you know when we can try the intranet again.”</blockquote>
+            <a href="https://github.com/rowancarpenter10-code/it-support-lab/blob/main/docs/handover.md">Read the Excel and Word exercise</a>
+          </div>
+          <div class="caseData">
+            <div class="caseTools">
+              <label for="viewChecks">Retest results</label>
+              <select id="viewChecks">
+                <option value="all">All checks</option>
+                <option value="changed">Changed readings</option>
+                <option value="open">Needs investigation</option>
+              </select>
+            </div>
+            <table aria-label="IT-1046 retest readings">
+              <thead><tr><th scope="col">Check</th><th scope="col">Reading</th><th scope="col">Status</th></tr></thead>
+              <tbody id="caseRows"></tbody>
+            </table>
+            <p id="caseNote" role="status"></p>
+            <button type="button" id="caseCsv"><span data-icon="download"></span>Download all six checks (CSV)</button>
+          </div>
+        </article>
+        <section class="experience" aria-labelledby="experienceTitle">
+          <h2 id="experienceTitle">Community experience</h2>
+          <div>
+            <p>As an administrator and co-owner of a Discord community with an estimated 10,000–20,000 members, I helped run the server day to day. I recruited new members, which brought more people to the server and helped us attract new clients.</p>
+            <p>In a separate Discord demo, I can show a ticketing prototype and explain when I’d bring in a moderator. For example, if someone reports a problem with their account, I’d move the conversation out of the public channel and keep personal details out of the chat.</p>
+          </div>
+        </section>
+        <section class="experience" aria-labelledby="officeTitle">
+          <h2 id="officeTitle">Microsoft 365 practice</h2>
+          <div>
+            <p><strong>Excel.</strong> I practised counting orders by region with COUNTIF, adding their values with SUMIF and matching an order number to a name with VLOOKUP. In the sample ticket above, counting passes is only part of the job. Filtering for changed readings hides the outstanding DNS issue.</p>
+            <p><strong>Outlook, Teams and PowerPoint.</strong> My practice covered finding a meeting time, sharing files with selected colleagues, and making slides easier to follow with unique titles and clear contrast.</p>
+            <details>
+              <summary>Practice results and providers</summary>
+              <ul>
+                <li>PractiseSkills · Excel Formulas Skills Test · 90/100</li>
+                <li>Spreadsheet.sh · Excel practice test · 10 exercises completed</li>
+                <li>Science of Apps · Microsoft Outlook Skills · 10/10</li>
+                <li>Science of Apps · Microsoft PowerPoint Skills · 15/15</li>
+              </ul>
+              <p>These are third-party practice activities. The results are from 23 December 2026.</p>
+            </details>
+          </div>
+        </section>
+        <section class="experience" aria-labelledby="learningTitle">
           <h2 id="learningTitle">What I’m learning</h2>
-          <p>I use Windows PCs and I’m learning basic Linux commands, coding and cybersecurity through practical exercises, including beginner TryHackMe labs. I’d like to learn how to manage staff accounts safely in Active Directory under supervision.</p>
+          <p>I use Windows and practise Linux commands, coding and beginner cybersecurity labs on TryHackMe. I’d like to learn how to manage staff accounts safely in Active Directory under supervision.</p>
         </section>
       </section>
       <section id="desk" hidden>

@@ -471,6 +471,39 @@ function drawPortfolio() {
   $('eventPreview').append(caption);
 }
 
+// Keep the interview example separate from imported files and the active ticket.
+function setupHandover() {
+  const sample = scenarios.dns;
+  const first = { ...baseline, ...sample.before };
+  const last = { ...baseline, ...sample.after };
+  const checks = Deskcheck.compare(first, last);
+  const filters = {
+    all: () => true,
+    changed: (row) => row.changed,
+    open: (row) => row.state === 'Investigate',
+  };
+  const notes = {
+    all: 'Five of six checks pass. Try “Changed readings” to see which checks recovered.',
+    changed: 'Only two readings changed. This view hides the missing DNS settings. Choose “Needs investigation” to see why the ticket stays open.',
+    open: 'The DNS reading stayed at Missing, but its status went from Watch to Investigate when the connection returned.',
+  };
+  function update() {
+    const view = $('viewChecks').value;
+    const body = $('caseRows');
+    body.replaceChildren();
+    for (const row of checks.filter(filters[view])) {
+      const tr = body.insertRow();
+      if (row.state !== 'Pass') tr.className = 'attention';
+      for (const text of [row.name, row.value, row.state]) tr.insertCell().textContent = text;
+    }
+    put('caseNote', notes[view]);
+  }
+  $('viewChecks').onchange = update;
+  $('caseCsv').onclick = () => download(sample.id + '-comparison.csv',
+    Deskcheck.comparisonCsv(first, last), 'text/csv;charset=utf-8');
+  update();
+}
+
 const pages = {
   portfolio: ['portfolio', 'Rowan Carpenter · IT support portfolio'],
   deskcheck: ['desk', 'Deskcheck · Support Lab'],
@@ -498,5 +531,6 @@ function navigate(event) {
 setScenario('network');
 loadLog(Eventline.sample(), true);
 drawPortfolio();
+setupHandover();
 window.addEventListener('hashchange', navigate);
 navigate();

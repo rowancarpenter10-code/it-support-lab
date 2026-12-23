@@ -1,14 +1,16 @@
-# Support Lab
+# Rowan Carpenter · IT Support Lab
 
-I’m Rowan Carpenter. I’m looking for my first IT role and I’m interested in how a service desk helps staff get back to work. These cases show the questions I’d ask, the evidence I’d record and when I’d ask for help.
+I’m looking for my first IT support apprenticeship in Devon. I’ve helped run a large Discord community as an administrator and co-owner. These fictional service desk cases show how I’d check the impact of a fault, explain a next step to a caller and hand over a ticket.
 
-[**Open the portfolio**](https://rowancarpenter10-code.github.io/it-support-lab/)
+[**Open the portfolio**](https://rowancarpenter10-code.github.io/it-support-lab/) · [One-page summary (PDF)](docs/Rowan-Carpenter-Portfolio.pdf) · [Sample handover](docs/handover.md)
 
 [**Try Deskcheck**](https://rowancarpenter10-code.github.io/it-support-lab/#deskcheck) · [**Try Eventline**](https://rowancarpenter10-code.github.io/it-support-lab/#eventline) · [Download both projects](https://github.com/rowancarpenter10-code/it-support-lab/archive/refs/heads/main.zip)
 
 [![Lab checks](https://github.com/rowancarpenter10-code/it-support-lab/actions/workflows/checks.yml/badge.svg)](https://github.com/rowancarpenter10-code/it-support-lab/actions/workflows/checks.yml)
 
-Both demos run in the browser with fictional data. They’re learning exercises. Codex generated the software and ran the initial checks. No real support tickets or patient data are used.
+**A one-minute walkthrough** · On the portfolio page, find ticket **IT-1046**. Select **Changed readings**, then **Needs investigation**. The missing DNS settings disappear from the first view because the reading stayed the same. The caller still can’t open the intranet, so I’d keep the ticket open and agree a retest.
+
+[Try the Excel and Word exercise](docs/handover.md) using the six-row CSV. Both demos run locally in the browser. The sample cases contain no patient data.
 
 | [Deskcheck · Windows support](https://rowancarpenter10-code.github.io/it-support-lab/#deskcheck) | [Eventline · Sign-in review](https://rowancarpenter10-code.github.io/it-support-lab/#eventline) |
 | --- | --- |

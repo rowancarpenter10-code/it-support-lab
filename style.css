@@ -906,3 +906,68 @@ section h1[tabindex="-1"]:focus { outline: none; }
   .projectLinks .launch { padding-inline: 12px; }
   .projectLinks { gap: 13px; }
 }
+
+/* Portfolio case study and experience */
+.onePage {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #91f8e0;
+  font-weight: 600;
+  margin-top: 18px;
+  text-underline-offset: 4px;
+}
+.onePage:hover { color: white; }
+.handoff {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  margin: 22px 0 12px;
+  overflow: hidden;
+}
+.caseStory, .caseData { padding: 28px; }
+.caseStory h2 { font-size: 1.65rem; max-width: 29ch; margin: 13px 0; }
+.caseStory p + p, .experience p + p { margin-top: 12px; }
+.caseStory blockquote {
+  border-left: 3px solid var(--teal);
+  padding: 0 0 0 16px;
+  margin: 18px 0;
+  line-height: 1.65;
+}
+.caseStory a, .experience summary { color: var(--teal); font-weight: 600; }
+.caseData { background: #f0f8f7; border-left: 1px solid var(--rule); }
+.caseTools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.caseTools label { font-weight: 700; font-size: 1.1rem; }
+.caseData table { background: white; font-size: 14px; }
+.caseData td, .caseData th { font-family: inherit; padding: 7px 10px; }
+.caseData th { background: #dcece9; color: var(--ink); }
+.caseData td:last-child { color: var(--teal); font-weight: 600; }
+.caseData tr.attention td { color: #893b12; background: #fff2df; }
+.caseData p { margin: 14px 0; color: #344e58; font-size: 14px; }
+.caseData button { width: fit-content; text-align: left; padding: 8px 12px; }
+.experience {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,2.6fr);
+  align-items: baseline;
+  gap: 20px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.experience:last-child { border: 0; padding-bottom: 0; }
+.experience h2 { font-size: 1.32rem; }
+.experience strong { color: var(--ink); }
+.experience details { margin-top: 12px; }
+.experience summary { display: flex; align-items: center; gap: 14px; width: fit-content; min-height: 36px; }
+.experience ul { padding-left: 20px; line-height: 1.8; }
+@media (max-width: 960px) {
+  .handoff, .experience { grid-template-columns: minmax(0,1fr); gap: 0; }
+  .caseData { border-left: 0; border-top: 1px solid var(--rule); }
+  .caseStory h2 { max-width: none; }
+  .experience h2 { margin-bottom: 10px; }
+}
+@media (max-width: 540px) {
+  .caseStory, .caseData { padding: 19px 15px; }
+  .caseStory h2 { font-size: 1.35rem; }
+  .caseData th, .caseData td { padding: 8px 4px; font-size: .75rem; }
+  .caseData td:nth-child(2) { max-width: none; }
+  .caseData td:last-child { white-space: nowrap; }
+}

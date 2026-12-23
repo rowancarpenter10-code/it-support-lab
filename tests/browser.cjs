@@ -52,6 +52,19 @@ async function run() {
     await layouts('portfolio');
     assert.match(await value('deskPreview'), /3 of 6 passed/);
     assert.match(await value('eventPreview'), /5 failures/);
+    const caseRows = page.locator('#caseRows tr');
+    assert.equal(await caseRows.count(), 6);
+    await byId('viewChecks').selectOption('changed');
+    assert.equal(await caseRows.count(), 2);
+    assert.doesNotMatch(await value('caseRows'), /DNS/);
+    await byId('viewChecks').selectOption('open');
+    assert.equal(await caseRows.count(), 1);
+    assert.match(await value('caseRows'), /IPv4 DNS settings/);
+    const caseExport = page.waitForEvent('download');
+    await click('caseCsv');
+    const caseText = await readFile(await (await caseExport).path(), 'utf8');
+    assert.equal(caseText.trim().split('\n').length, 7);
+    await byId('viewChecks').selectOption('all');
     await click('openEvent');
     await byId('events').waitFor();
     assert.equal(await value('count'), '2');
@@ -78,6 +91,7 @@ async function run() {
     await click('downloadComparison');
     const result = await csv;
     assert.equal(result.suggestedFilename(), 'IT-1046-comparison.csv');
+    assert.equal(caseText, await readFile(await result.path(), 'utf8'));
     assert.match(await readFile(await result.path(), 'utf8'), /"Watch","Investigate","No"/);
     for (const [name, passes] of [
       ['storage', 5],

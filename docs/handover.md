@@ -2,7 +2,9 @@
 
 A caller still can’t open the intranet. The laptop is connected again. What would help the next technician pick up the ticket without asking the caller to start over?
 
-Use the fictional sample in [Deskcheck](https://rowancarpenter10-code.github.io/it-support-lab/#deskcheck) or open the included `index.html` and select Deskcheck. Choose **DNS still missing**, then **Compare sample retest** and **Download comparison (CSV)**.
+For a quick review, go to the [portfolio](https://rowancarpenter10-code.github.io/it-support-lab/) and scroll to **IT-1046**. Switch between **Changed readings** and **Needs investigation**, then select **Download all six checks (CSV)**. The export includes the full retest even when you filter the table.
+
+To recreate the comparison, use the fictional sample in [Deskcheck](https://rowancarpenter10-code.github.io/it-support-lab/#deskcheck) or open the included `index.html` and select Deskcheck. Choose **DNS still missing**, then **Compare sample retest** and **Download comparison (CSV)**.
 
 ## Check the evidence in Excel
 
