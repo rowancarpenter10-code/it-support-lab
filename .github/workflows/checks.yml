@@ -1,0 +1,30 @@
+name: Lab checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: windows-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Run rule tests
+        run: node --test
+      - name: Check PowerShell output against the browser schema
+        shell: pwsh
+        run: |
+          $snapshot = & ./deskcheck/Get-Deskcheck.ps1
+          $snapshot | node -e "const d = require('./deskcheck/deskcheck.js'); d.validate(JSON.parse(require('node:fs').readFileSync(0,'utf8')));"
+      - name: Run the offline acceptance suite in Edge
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          node tests/browser.cjs
